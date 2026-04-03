@@ -1,6 +1,3 @@
-<<<<<<< HEAD
-# GNR_Assignment_3
-=======
 # ResNet-18 from Scratch
 
 This repository is set up for Assignment 3: implement the selected paper from scratch, run it on a toy/small dataset, and compare it against the paper's official implementation.
@@ -96,4 +93,3 @@ This will produce scratch and local baseline metrics and plots. Replace the base
 - CIFAR-10 is used as a toy/small dataset because it is fast enough for a reproduction study.
 - Both implementations should use the same split, augmentation, optimizer, and training budget.
 - Lower `--subset` if you want a quicker debugging run.
->>>>>>> fce07bf (Assignment 3: ResNet-18 from scratch with comparison)
