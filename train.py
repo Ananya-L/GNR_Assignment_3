@@ -1,5 +1,6 @@
 import argparse
 import json
+import csv
 import time
 from pathlib import Path
 
@@ -110,9 +111,17 @@ def main():
         "train_acc": [],
         "val_loss": [],
         "val_acc": [],
+        "lr": [],
     }
+    epoch_rows = []
+    log_lines = []
 
     best_val_acc = 0.0
+    best_val_epoch = 0
+    best_val_loss = float("inf")
+    best_val_loss_epoch = 0
+    best_train_acc = 0.0
+    best_train_epoch = 0
     start_time = time.time()
 
     for epoch in range(1, args.epochs + 1):
@@ -124,33 +133,89 @@ def main():
         history["train_acc"].append(train_acc)
         history["val_loss"].append(val_loss)
         history["val_acc"].append(val_acc)
-        best_val_acc = max(best_val_acc, val_acc)
+        history["lr"].append(optimizer.param_groups[0]["lr"])
 
-        print(
+        best_val_acc = max(best_val_acc, val_acc)
+        if val_acc >= best_val_acc:
+            best_val_epoch = epoch
+        if val_loss <= best_val_loss:
+            best_val_loss = val_loss
+            best_val_loss_epoch = epoch
+        if train_acc >= best_train_acc:
+            best_train_acc = train_acc
+            best_train_epoch = epoch
+
+        epoch_rows.append(
+            {
+                "epoch": epoch,
+                "lr": optimizer.param_groups[0]["lr"],
+                "train_loss": train_loss,
+                "train_acc": train_acc,
+                "val_loss": val_loss,
+                "val_acc": val_acc,
+                "acc_gap": train_acc - val_acc,
+                "loss_gap": train_loss - val_loss,
+            }
+        )
+
+        log_line = (
             f"Epoch {epoch:03d}/{args.epochs} | "
             f"train_loss={train_loss:.4f} train_acc={train_acc:.4f} | "
             f"val_loss={val_loss:.4f} val_acc={val_acc:.4f}"
         )
+        log_lines.append(log_line)
+
+        print(log_line)
 
     elapsed = time.time() - start_time
+    final_train_loss = history["train_loss"][-1]
+    final_train_acc = history["train_acc"][-1]
+    final_val_loss = history["val_loss"][-1]
+    final_val_acc = history["val_acc"][-1]
     metrics = {
         "model": args.model,
         "epochs": args.epochs,
         "subset": args.subset,
         "best_val_acc": best_val_acc,
+        "best_val_epoch": best_val_epoch,
+        "best_val_loss": best_val_loss,
+        "best_val_loss_epoch": best_val_loss_epoch,
+        "best_train_acc": best_train_acc,
+        "best_train_epoch": best_train_epoch,
+        "final_train_loss": final_train_loss,
+        "final_train_acc": final_train_acc,
+        "final_val_loss": final_val_loss,
+        "final_val_acc": final_val_acc,
+        "final_generalization_gap": final_train_acc - final_val_acc,
+        "best_val_error": 1.0 - best_val_acc,
+        "train_acc_gain": final_train_acc - history["train_acc"][0],
+        "val_acc_gain": final_val_acc - history["val_acc"][0],
         "elapsed_seconds": elapsed,
         "num_parameters": count_parameters(model),
+        "param_size_mb": (count_parameters(model) * 4) / (1024 * 1024),
         "history": history,
     }
 
     metrics_path = output_dir / f"{args.model}_metrics.json"
     checkpoint_path = output_dir / f"{args.model}_checkpoint.pth"
+    epoch_csv_path = output_dir / f"{args.model}_epoch_metrics.csv"
+    log_path = output_dir / f"{args.model}_training.log"
 
     with metrics_path.open("w", encoding="utf-8") as f:
         json.dump(metrics, f, indent=2)
 
+    with epoch_csv_path.open("w", encoding="utf-8", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=["epoch", "lr", "train_loss", "train_acc", "val_loss", "val_acc", "acc_gap", "loss_gap"])
+        writer.writeheader()
+        writer.writerows(epoch_rows)
+
+    with log_path.open("w", encoding="utf-8") as f:
+        f.write("\n".join(log_lines) + "\n")
+
     torch.save({"model_state_dict": model.state_dict(), "metrics": metrics}, checkpoint_path)
     print(f"Saved metrics to {metrics_path}")
+    print(f"Saved epoch csv to {epoch_csv_path}")
+    print(f"Saved training log to {log_path}")
     print(f"Saved checkpoint to {checkpoint_path}")
 
 
