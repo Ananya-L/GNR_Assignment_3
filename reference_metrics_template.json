@@ -1,0 +1,14 @@
+{
+  "model": "official",
+  "epochs": 10,
+  "subset": 0.1,
+  "best_val_acc": 0.0,
+  "elapsed_seconds": 0.0,
+  "num_parameters": 0,
+  "history": {
+    "train_loss": [],
+    "train_acc": [],
+    "val_loss": [],
+    "val_acc": []
+  }
+}
