@@ -1,4 +1,0 @@
-table_name,content
-summary_comparison,"best_val_acc scratch 0.1480 vs baseline 0.1440; elapsed 386.6s vs 347.0s; params 11,173,962 both"
-scratch_epoch_trend,"epoch1 train_acc 0.1008 val_acc 0.0880; epoch2 train_acc 0.1140 val_acc 0.0860; epoch3 train_acc 0.1316 val_acc 0.1480"
-baseline_epoch_trend,"epoch1 train_acc 0.0956 val_acc 0.1440; epoch2 train_acc 0.1064 val_acc 0.1100; epoch3 train_acc 0.1060 val_acc 0.1140"
