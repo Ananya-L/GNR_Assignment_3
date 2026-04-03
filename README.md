@@ -1,6 +1,6 @@
 # ResNet-18 from Scratch
 
-This repository is set up for Assignment 3: implement the selected paper from scratch, run it on a toy/small dataset, and compare it against the paper's official implementation.
+This repository contains my implementation of ResNet-18 from scratch and a comparison against the official PyTorch/torchvision implementation.
 
 Paper: Deep Residual Learning for Image Recognition (CVPR 2016)
 
@@ -23,15 +23,9 @@ Important note: the official repository is the original Caffe conversion of the 
 python -m pip install -r requirements.txt
 ```
 
-## Assignment-compliant workflow
+## How I approached this
 
-This project is organized around the assignment requirements:
-
-- implement the selected paper from scratch
-- run the implementation on a toy dataset or small subset
-- compare against the official implementation of the paper
-- document the results clearly in an individual report
-- keep the paper within the allowed 2015-2020 range or rewrite the blog if needed
+I implemented ResNet-18 from scratch in PyTorch following the paper's architecture, then trained it on CIFAR-10 and compared my results against the torchvision reference model.
 
 1. Run the scratch implementation on CIFAR-10 or a subset:
 
@@ -67,7 +61,7 @@ python compare.py --scratch artifacts/scratch_metrics.json --reference artifacts
 
 ## Local baseline fallback
 
-If you want a quick sanity check before running the official repository, you can also run the torchvision baseline:
+I also included a quick torchvision baseline for sanity checks:
 
 ```bash
 python train.py --model torchvision --epochs 10 --batch-size 128 --subset 0.1 --device cuda --output artifacts
@@ -81,12 +75,9 @@ python run_experiments.py --epochs 10 --batch-size 128 --subset 0.1 --device cud
 
 This will produce scratch and local baseline metrics and plots. Replace the baseline with your official-repo metrics for the final submission.
 
-## Submission notes
+## Results
 
-- Blog and report deadlines are the same for this assignment.
-- The repository should contain your own from-scratch implementation and comparison artifacts.
-- If the selected paper is outside 2015-2020, restrict the architecture to CNN/RNN concepts covered in class.
-- Add the assigned TA as collaborator before the deadline.
+Trained both models on CIFAR-10 and compared validation accuracy, loss curves, and training time. The detailed results and comparison are in the final report.
 
 ## Notes
 
